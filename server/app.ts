@@ -258,6 +258,15 @@ export function createApp({ db, endpoints, version, auth, adminToken, webDir, do
     return { name: `${p.user.name} <${p.user.email}>`, role: p.role };
   }
 
+  /** After a 403: who was refused goes to the audit log. Requests from another site and unfinished sign-ins do not. */
+  function auditRefusal(req: IncomingMessage, path: string) {
+    try {
+      endpoints.recordRefusal(authorize(req, "viewer")!, req.method ?? "GET", path, req.socket.remoteAddress);
+    } catch (err) {
+      if (!(err instanceof AuthError)) throw err;
+    }
+  }
+
   async function route(req: IncomingMessage, res: ServerResponse): Promise<string> {
     const url = new URL(req.url ?? "/", "http://localhost");
     const path = url.pathname;
@@ -293,7 +302,10 @@ export function createApp({ db, endpoints, version, auth, adminToken, webDir, do
       return "/api/docs";
     }
 
-    if (await auth.handle(req, res)) return auth.routeName(req) ?? "/api/v1/auth/*";
+    if (await auth.handle(req, res)) {
+      if (res.statusCode === 403) auditRefusal(req, path);
+      return auth.routeName(req) ?? "/api/v1/auth/*";
+    }
 
     for (const r of compiled) {
       const m = path.match(r.re);
@@ -313,6 +325,7 @@ export function createApp({ db, endpoints, version, auth, adminToken, webDir, do
       } catch (err) {
         if (err instanceof AuthError) {
           sendProblem(res, err);
+          if (err.code === "forbidden") auditRefusal(req, path);
           if (!req.complete) req.resume();
           return r.path;
         }

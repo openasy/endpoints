@@ -72,6 +72,8 @@ are on http://localhost:8080 behind your TLS proxy, the API reference at `/api/d
 | `PORT` | `8080` | HTTP port |
 | `ENDPOINTS_PUBLIC_URL` | `http://localhost:8080` | The `https://` address of the TLS proxy in front: people open it, and osquery connects to its host |
 | `OPENASY_PRODUCTS` | | The install's other OpenAsy products, for the product switcher |
+| `OPENASY_BACKUP_DIR` | `backups/` next to the database | Where the encrypted copies of the database go, one a day and one before each upgrade. Better on another disk; [how to restore one](https://github.com/openasy/auth#backups) |
+| `OPENASY_BACKUP_KEEP` | `7,4,12` | How many daily, weekly and monthly copies to keep, or `off` |
 | `ENDPOINTS_SECRETS_KEY_FILE` | `/run/secrets/openasy-kek` | 32-byte key-encryption key; Endpoints does not start without it |
 | `ENDPOINTS_DB` | `/data/endpoints.db` | SQLite file (WAL), on the `/data` volume |
 | `ENDPOINTS_METRICS_PORT` | | Serve `/metrics` on this port only (ADR 0026) |

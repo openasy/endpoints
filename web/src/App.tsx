@@ -34,11 +34,22 @@ import {
   type ProductId,
   type Tone,
 } from "@openasy/ui";
-import { AccountSettings, AuthGate, MembersSettings, SignInSettings, TokensSettings, useAccountMenu, useAuth, useInstallBrand } from "@openasy/auth/react";
+import {
+  AccountSettings,
+  AuthGate,
+  BackupsSettings,
+  MembersSettings,
+  SignInSettings,
+  TokensSettings,
+  useAccountMenu,
+  useAuth,
+  useInstallBrand,
+} from "@openasy/auth/react";
 import colophon from "virtual:openasy-colophon";
 import {
   AppWindow,
   ClipboardCheck,
+  DatabaseBackup,
   Download,
   KeyRound,
   Laptop,
@@ -83,7 +94,7 @@ import {
 import { useT, type T, viewerLocale, setViewerLocale } from "./i18n.ts";
 import { search } from "./search.ts";
 
-const PAGES = ["compliance", "software", "policy", "setup", "audit", "account", "members", "signin", "tokens", "about"] as const;
+const PAGES = ["compliance", "software", "policy", "setup", "audit", "account", "members", "signin", "tokens", "backups", "about"] as const;
 type Route = { page: "devices" | (typeof PAGES)[number] } | { page: "device"; id: string };
 /** The first path segments that are pages of this UI, for followLinks. */
 export const PATHS = ["devices", ...PAGES];
@@ -1502,7 +1513,7 @@ function AuditPage({ call }: { call: Call }) {
 // ---------------------------------------------------------------- Shell
 
 /** Account, Members, Sign-in and API tokens: the screens come from @openasy/auth. */
-function SettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" }) {
+function SettingsPage({ page }: { page: "account" | "members" | "signin" | "tokens" | "backups" }) {
   const t = useT();
   const { signOut, can } = useAuth();
   if (page !== "account" && !can("admin")) return <EmptyState title={t("settingsPage.adminsOnly")}>{t("settingsPage.askAnAdmin")}</EmptyState>;
@@ -1519,7 +1530,17 @@ function SettingsPage({ page }: { page: "account" | "members" | "signin" | "toke
           )
         }
       />
-      {page === "account" ? <AccountSettings /> : page === "members" ? <MembersSettings /> : page === "signin" ? <SignInSettings /> : <TokensSettings />}
+      {page === "account" ? (
+        <AccountSettings />
+      ) : page === "members" ? (
+        <MembersSettings />
+      ) : page === "signin" ? (
+        <SignInSettings />
+      ) : page === "tokens" ? (
+        <TokensSettings />
+      ) : (
+        <BackupsSettings />
+      )}
     </>
   );
 }
@@ -1566,12 +1587,13 @@ function Product() {
           { id: "members", label: msg("product.members"), icon: Users },
           { id: "signin", label: msg("product.signIn"), icon: LogIn },
           { id: "tokens", label: msg("product.apiTokens"), icon: KeyRound },
+          { id: "backups", label: msg("product.backups"), icon: DatabaseBackup },
         ]
       : []),
     { id: "account", label: msg("product.account"), icon: UserRound },
   ];
   const roleName = me.user.role.charAt(0).toUpperCase() + me.user.role.slice(1);
-  const settings = route.page === "account" || route.page === "members" || route.page === "signin" || route.page === "tokens";
+  const settings = route.page === "account" || route.page === "members" || route.page === "signin" || route.page === "tokens" || route.page === "backups";
 
   return (
     <AppShell
@@ -1594,7 +1616,7 @@ function Product() {
       onLanguageChange={(code) => setLocale(toLocale(code))}
     >
       {settings ? (
-        <SettingsPage page={route.page as "account" | "members" | "signin" | "tokens"} />
+        <SettingsPage page={route.page as "account" | "members" | "signin" | "tokens" | "backups"} />
       ) : !summary ? (
         <EmptyState title={msg("product.loading")} icon={<Laptop />}>
           {msg("product.reading")}

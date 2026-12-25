@@ -94,7 +94,15 @@ export async function startApp(opts: Partial<AppOptions> & { version: string; en
   const server: Server = createServer((req, res) => handler(req, res));
   await new Promise<void>((resolve) => server.listen(0, resolve));
   const base = `http://localhost:${(server.address() as AddressInfo).port}`;
-  const auth = createAuth({ db, product: "endpoints", productName: "OpenAsy Endpoints", origin: base, secretsKey: KEK, onEvent: endpoints.recordAuth });
+  const auth = createAuth({
+    db,
+    product: "endpoints",
+    productName: "OpenAsy Endpoints",
+    origin: base,
+    secretsKey: KEK,
+    onEvent: endpoints.recordAuth,
+    audit: false,
+  });
   handler = createApp({ db, endpoints, auth, adminToken: ADMIN_TOKEN, ...appOptions });
   const admin = (path: string, init: RequestInit = {}) =>
     fetch(base + path, { ...init, headers: { authorization: `Bearer ${ADMIN_TOKEN}`, "content-type": "application/json", ...init.headers } });
